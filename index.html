@@ -1,653 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign in · Lovable</title>
-  <style>
-    /* ---------- Design tokens ---------- */
-    :root {
-      --bg-page: #f5f5f5;
-      --bg-left: #ffffff;
-      --text-primary: #1f1f1f;
-      --text-secondary: #6b6b6b;
-      --border-light: #e5e5e5;
-      --pill-radius: 999px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        Helvetica, Arial, sans-serif;
-
-      /* Lovable brand ramp */
-      --grad-orange: #ff6d1b;
-      --grad-pink: #ff0178;
-      --grad-violet: #bbc1ff;
-      --grad-blue: #4b73ff;
-      --grad-light-blue: #4e93ff;
-      --grad-bubblegum: #ffa6f9;
-    }
-
-    /* ---------- Reset ---------- */
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      height: 100%;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg-page);
-      color: var(--text-primary);
-      -webkit-font-smoothing: antialiased;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 24px;
-    }
-
-    /* ---------- Shell: two-column layout ---------- */
-    .auth-shell {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      width: 100%;
-      max-width: 1200px;
-      min-height: 680px;
-      background: var(--bg-left);
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.08);
-    }
-
-    /* ---------- Left column: form ---------- */
-    .auth-left {
-      padding: 48px 40px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .auth-left-inner {
-      width: 100%;
-      max-width: 350px;
-    }
-
-    /* Logo */
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 28px;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-      /* Inline heart approximation with the Lovable gradient */
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 210deg,
-        var(--grad-orange),
-        var(--grad-pink),
-        var(--grad-violet),
-        var(--grad-blue),
-        var(--grad-light-blue),
-        var(--grad-bubblegum),
-        var(--grad-orange)
-      );
-    }
-
-    .brand-mark svg {
-      width: 20px;
-      height: 20px;
-      fill: #fff;
-    }
-
-    .brand-name {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    /* Heading */
-    .auth-heading {
-      font-size: 30px;
-      font-weight: 700;
-      letter-spacing: -0.6px;
-      line-height: 1.2;
-      margin-bottom: 28px;
-    }
-
-    /* Social buttons */
-    .social-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .social-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      height: 44px;
-      padding: 0 16px;
-      border: 1px solid var(--border-light);
-      border-radius: var(--pill-radius);
-      background: #fff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .social-btn:hover {
-      background: #fafafa;
-      border-color: #d4d4d4;
-    }
-
-    .social-btn:focus-visible {
-      outline: 2px solid var(--grad-blue);
-      outline-offset: 2px;
-    }
-
-    .social-btn svg {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-    }
-
-    /* Divider */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 22px;
-    }
-
-    .divider::before,
-    .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border-light);
-    }
-
-    /* Email field */
-    .field {
-      margin-bottom: 18px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text-primary);
-    }
-
-    .field input {
-      width: 100%;
-      height: 44px;
-      padding: 0 16px;
-      border: 1px solid var(--border-light);
-      border-radius: var(--pill-radius);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text-primary);
-      background: #fff;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .field input::placeholder {
-      color: #a3a3a3;
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--grad-blue);
-      box-shadow: 0 0 0 3px rgba(75, 115, 255, 0.15);
-    }
-
-    /* Primary CTA */
-    .btn-primary {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 44px;
-      border: none;
-      border-radius: var(--pill-radius);
-      background: linear-gradient(180deg, #2b2b2b 0%, #1f1f1f 100%);
-      color: #fff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.9;
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary:focus-visible {
-      outline: 2px solid var(--grad-blue);
-      outline-offset: 2px;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Legal / meta text */
-    .auth-meta {
-      margin-top: 20px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .auth-meta a {
-      color: var(--text-primary);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .auth-meta a:hover {
-      text-decoration: underline;
-    }
-
-    .sso-note {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .sso-note svg {
-      width: 13px;
-      height: 13px;
-      flex-shrink: 0;
-    }
-
-    /* ---------- Right column: decorative gradient panel ---------- */
-    .auth-right {
-      position: relative;
-      padding: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: #fafafa;
-    }
-
-    /* Aurora gradient background */
-    .aurora {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255, 255, 255, 0.9), transparent 60%),
-        radial-gradient(ellipse 70% 50% at 80% 20%, rgba(78, 147, 255, 0.35), transparent 60%),
-        radial-gradient(ellipse 60% 50% at 30% 80%, rgba(255, 1, 120, 0.3), transparent 60%),
-        radial-gradient(ellipse 70% 60% at 80% 90%, rgba(255, 109, 27, 0.35), transparent 60%),
-        linear-gradient(145deg, #fefefe 0%, #f0f4ff 40%, #fdf0f8 70%, #fff3eb 100%);
-      filter: blur(2px);
-      transform: scale(1.05);
-    }
-
-    /* Frosted prompt bar */
-    .prompt-bar {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      max-width: 460px;
-      padding: 14px 18px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.55);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
-    }
-
-    .prompt-text {
-      flex: 1;
-      font-size: 14px;
-      color: #3a3a3a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .prompt-text .cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1em;
-      background: var(--grad-pink);
-      margin-left: 2px;
-      vertical-align: text-bottom;
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      50% {
-        opacity: 0;
-      }
-    }
-
-    .prompt-send {
-      width: 36px;
-      height: 36px;
-      flex-shrink: 0;
-      border: none;
-      border-radius: 50%;
-      background: #1f1f1f;
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s;
-    }
-
-    .prompt-send:hover {
-      transform: scale(1.06);
-    }
-
-    .prompt-send svg {
-      width: 16px;
-      height: 16px;
-      fill: currentColor;
-    }
-
-    /* Decorative floating orbs */
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(40px);
-      opacity: 0.5;
-      pointer-events: none;
-    }
-
-    .orb-1 {
-      width: 220px;
-      height: 220px;
-      top: -60px;
-      right: -40px;
-      background: radial-gradient(circle, var(--grad-blue), transparent 70%);
-    }
-
-    .orb-2 {
-      width: 260px;
-      height: 260px;
-      bottom: -80px;
-      left: -60px;
-      background: radial-gradient(circle, var(--grad-orange), transparent 70%);
-    }
-
-    .orb-3 {
-      width: 180px;
-      height: 180px;
-      top: 50%;
-      right: 10%;
-      background: radial-gradient(circle, var(--grad-bubblegum), transparent 70%);
-      opacity: 0.35;
-    }
-
-    /* ---------- Responsive ---------- */
-    @media (max-width: 860px) {
-      .auth-shell {
-        grid-template-columns: 1fr;
-        min-height: auto;
-        border-radius: 20px;
-      }
-
-      .auth-right {
-        display: none;
-      }
-
-      .auth-left {
-        padding: 36px 24px;
-      }
-    }
-
-    @media (max-width: 420px) {
-      body {
-        padding: 12px;
-      }
-
-      .auth-heading {
-        font-size: 26px;
-      }
-    }
-
-    /* ---------- Reduced motion ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CampusHire – Placement Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f4f6f5;--card:#fff;--text:#16211d;--muted:#6b7a74;--line:#e6ebe9;
+  --green:#0f6b57;--green-soft:#e0f0ea;--bar:#b9ddd3;--bar-today:#0f6b57;
+  --warn-bg:#fdf1d8;--warn:#9a5b00;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1513;--card:#18201d;--text:#e7efec;--muted:#8fa39c;--line:#26322e;--green-soft:#1d3a32;--bar:#27493f;--bar-today:#2fa88a;--warn-bg:#3a2d12;--warn:#f0c36a;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1513;--card:#18201d;--text:#e7efec;--muted:#8fa39c;--line:#26322e;--green-soft:#1d3a32;--bar:#27493f;--bar-today:#2fa88a;--warn-bg:#3a2d12;--warn:#f0c36a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:182px 1fr;min-height:100vh}
+aside{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;padding:2px 6px 14px}
+.logo{width:24px;height:24px;border-radius:7px;background:var(--green);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.grp{font-size:11px;color:var(--muted);padding:12px 8px 4px}
+.nav{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:var(--text);font:inherit;font-size:11.5px;padding:8px;border-radius:8px;cursor:pointer;text-align:left}
+.nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav:hover{background:var(--bg)}
+.nav.on{background:var(--green-soft);color:var(--green);font-weight:600}
+:root[data-theme="dark"] .nav.on{color:#6fd3b8}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;font-size:11px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px;font:inherit;font-size:11px;cursor:pointer}
+.me{display:flex;align-items:center;gap:8px;padding:0 4px}
+.av{width:22px;height:22px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:600;font-size:10px;display:grid;place-items:center;flex:none}
+.sub{color:var(--muted);font-size:10px}
+main{padding:22px 24px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+h1{font-size:19px;font-weight:600;margin:0 0 2px;letter-spacing:-.01em}
+.who{display:flex;align-items:center;gap:8px;text-align:right;font-size:10px;line-height:1.3}
+.who b{display:block;font-weight:600;font-size:10.5px}
+.who .av{width:26px;height:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpis{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;padding:0;overflow:hidden;margin-bottom:14px}
+.kpi{padding:14px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted)}
+.kpi strong{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.kpi.sales{background:var(--green);color:#cfe8e0;border:0}
+.kpi.sales strong{font-size:27px;color:#fff;margin:4px 0}
+.kpi.sales span:first-child{color:#e6f4ef}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hd h2{font-size:13px;font-weight:600;margin:0}
+.hd a{font-size:10.5px;color:var(--green);text-decoration:none;font-weight:500}
+:root[data-theme="dark"] .hd a{color:#6fd3b8}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{font-weight:400;color:var(--muted);font-size:10px;text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 0;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.code{color:var(--muted);font-size:9.5px;margin-left:2px}
+.empty{text-align:center;padding:18px 8px;color:var(--muted);font-size:11px}
+.empty b{display:block;color:var(--text);font-weight:600;margin-bottom:4px}
+.chart{display:flex;align-items:flex-end;gap:12px;height:130px;padding-top:6px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:9px;color:var(--muted)}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--bar);min-height:3px}
+.col.today .bar{background:var(--bar-today)}
+.col.today{color:var(--text)}
+.lbl{margin-top:2px;font-size:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+.row:last-child{border-bottom:0}
+.row .l{display:flex;align-items:center;gap:10px}
+.pill{background:var(--warn-bg);color:var(--warn);border-radius:99px;padding:2px 8px;font-size:9.5px;font-weight:500;white-space:nowrap}
+.pill.success{background:var(--green-soft);color:var(--green)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px;gap:4px;align-items:center}
+  .brand{padding:0 8px 0 2px;flex:none}
+  .grp,.foot{display:none}
+  .nav{width:auto;flex:none;white-space:nowrap;border:1px solid var(--line)}
+  main{padding:16px 14px}
+  .kpis{grid-template-columns:1fr 1fr 1fr}
+  .kpi.sales{grid-column:1/-1}
+  .kpi:nth-child(2){border-left:0}
+  .kpi{border-top:1px solid var(--line)}
+  .kpi.sales{border-top:0}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
 </head>
 <body>
-  <main class="auth-shell" role="main">
-    <!-- ========== LEFT: FORM ========== -->
-    <section class="auth-left" aria-label="Sign in">
-      <div class="auth-left-inner">
-        <!-- Brand -->
-        <a href="/" class="brand" aria-label="Lovable home">
-          <span class="brand-mark" aria-hidden="true">
-            <!-- Simple heart glyph, filled white -->
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-              />
-            </svg>
-          </span>
-          <span class="brand-name">Lovable</span>
-        </a>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="logo">CH</span>CampusHire</div>
+    <div id="nav"></div>
+    <div class="foot">
+      <button class="btn" data-soon="Settings">Settings</button>
+      <div class="me"><span class="av">TP</span><div>Training & Placement<div class="sub">Admin</div></div></div>
+      <button class="btn" data-soon="Sign out">Sign out</button>
+    </div>
+  </aside>
+  <main>
+    <div class="top">
+      <div><h1>Placement Overview</h1><div class="sub">Tuesday, 01 December 2026</div></div>
+      <div class="who"><div><b>T&P Admin</b>Admin</div><span class="av">TP</span></div>
+    </div>
 
-        <h1 class="auth-heading">Create your account</h1>
-
-        <!-- Social sign-in -->
-        <div class="social-stack">
-          <button class="social-btn" type="button" data-provider="Google">
-            <!-- Google G -->
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.49 12c0-.73.13-1.43.35-2.1V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l2.85-2.22.81-.61z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
-            </svg>
-            Continue with Google
-          </button>
-
-          <button class="social-btn" type="button" data-provider="GitHub">
-            <!-- GitHub mark -->
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#1f1f1f" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.73-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.2-3.1-.12-.3-.52-1.48.1-3.08 0 0 .97-.3 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.6.23 2.78.11 3.08.75.81 1.2 1.84 1.2 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
-            </svg>
-            Continue with GitHub
-          </button>
-
-          <button class="social-btn" type="button" data-provider="Apple">
-            <!-- Apple mark -->
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#1f1f1f" d="M17.05 12.54c-.03-2.5 2.04-3.7 2.13-3.76-1.16-1.7-2.97-1.93-3.61-1.96-1.54-.16-3 .9-3.78.9-.78 0-1.98-.88-3.26-.86-1.68.03-3.23.98-4.1 2.48-1.75 3.04-.45 7.54 1.26 10.01.83 1.2 1.82 2.55 3.12 2.5 1.25-.05 1.72-.81 3.23-.81 1.5 0 1.93.81 3.25.79 1.34-.02 2.19-1.22 3.01-2.43.95-1.39 1.34-2.73 1.36-2.8-.03-.01-2.61-1-2.64-4.06zM14.5 5.2c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.88 1.48-.63.73-1.18 1.9-1.03 3.02 1.1.09 2.22-.56 2.9-1.37z"/>
-            </svg>
-            Continue with Apple
-          </button>
-        </div>
-
-        <div class="divider" role="separator" aria-label="or">OR</div>
-
-        <!-- Email form -->
-        <form id="email-form" novalidate>
-          <div class="field">
-            <label for="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              placeholder="you@example.com"
-              required
-            />
-          </div>
-          <button class="btn-primary" type="submit" id="submit-btn">
-            Continue
-          </button>
-        </form>
-
-        <p class="auth-meta">
-          Already have an account? <a href="#" id="login-link">Log in</a>
-        </p>
-
-        <p class="auth-meta" style="margin-top: 10px;">
-          By continuing, you agree to Lovable's
-          <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
-        </p>
-
-        <p class="sso-note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-          SSO available on Business and Enterprise plans
-        </p>
-      </div>
+    <section class="card kpis" aria-label="Today’s totals">
+      <div class="kpi sales"><span>Total Offers Today</span><strong>24</strong><span>Full-time: 18 · Internships: 6</span></div>
+      <div class="kpi"><span>Companies</span><strong>3</strong><span>Visited today</span></div>
+      <div class="kpi"><span>Highest Package</span><strong>₹24 LPA</strong><span>Offered by Google</span></div>
+      <div class="kpi"><span>Active Drives</span><strong>2</strong><span>Ongoing rounds</span></div>
     </section>
 
-    <!-- ========== RIGHT: DECORATIVE PANEL ========== -->
-    <aside class="auth-right" aria-hidden="true">
-      <div class="aurora"></div>
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
+    <div class="grid">
+      <section class="card">
+        <div class="hd"><h2>Recent Placements</h2><a href="#reports" data-soon="Full reports">Full reports</a></div>
+        <table><thead><tr><th>Student</th><th class="r">Company</th><th class="r">Package</th></tr></thead>
+        <tbody>
+          <tr><td>Rahul Sharma<span class="code">CSE - 2026</span></td><td class="r">Google</td><td class="r">₹24 LPA</td></tr>
+          <tr><td>Priya Patel<span class="code">IT - 2026</span></td><td class="r">Microsoft</td><td class="r">₹18 LPA</td></tr>
+        </tbody></table>
+      </section>
 
-      <div class="prompt-bar">
-        <span class="prompt-text">
-          Ask Lovable to build dashboards.<span class="cursor"></span>
-        </span>
-        <button class="prompt-send" type="button" tabindex="-1" aria-hidden="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-          </svg>
-        </button>
-      </div>
-    </aside>
+      <section class="card">
+        <div class="hd"><h2>Upcoming Drives</h2><a href="#drives" data-soon="Manage drives">Manage drives</a></div>
+        <div class="row"><div class="l"><span class="av">TC</span><div><b style="font-weight:600">TCS</b><div class="sub">Tomorrow, 10:00 AM</div></div></div><span class="pill">Aptitude</span></div>
+        <div class="row"><div class="l"><span class="av">IN</span><div><b style="font-weight:600">Infosys</b><div class="sub">Dec 05, 09:00 AM</div></div></div><span class="pill">Technical</span></div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Placements Last 7 Days</h2></div>
+        <div class="chart" id="chart" role="img" aria-label="Placements for the last 7 days"></div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Placements by Dept (Today)</h2></div>
+        <div class="row"><div class="l"><span class="av">CS</span><div><b style="font-weight:600">Computer Science</b><div class="sub">12 offers</div></div></div><b style="font-weight:600">₹14.5L avg</b></div>
+        <div class="row"><div class="l"><span class="av">EC</span><div><b style="font-weight:600">Electronics</b><div class="sub">8 offers</div></div></div><b style="font-weight:600">₹8.2L avg</b></div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Latest Offers</h2><a href="#offers" data-soon="All offers">View all</a></div>
+        <table><thead><tr><th>Student</th><th>Company</th><th>Role</th><th class="r">Status</th></tr></thead>
+        <tbody>
+          <tr><td>Amit Kumar</td><td>Amazon</td><td>SDE-1</td><td class="r"><span class="pill success">Accepted</span></td></tr>
+          <tr><td>Neha Singh</td><td>Deloitte</td><td>Analyst</td><td class="r"><span class="pill">Pending</span></td></tr>
+        </tbody></table>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Target vs Achieved</h2><a href="#targets" data-soon="All targets">All targets</a></div>
+        <div id="targets"></div>
+      </section>
+    </div>
   </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
-  <script>
-    (function () {
-      "use strict";
+<script>
+var ICONS={
+  home:"M3 11l9-8 9 8v10H3z",
+  bill:"M6 3h9l3 3v15H6z M9 12h6 M9 16h6",
+  scan:"M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M4 12h16",
+  sales:"M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-3",
+  box:"M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8",
+  users:"M9 11a3 3 0 100-6 3 3 0 000 6 M3 20c0-3 3-5 6-5s6 2 6 5 M17 5a3 3 0 010 6 M21 20c0-2-1-4-3-4.5",
+  bars:"M6 20V10 M12 20V4 M18 20v-8",
+  person:"M12 12a4 4 0 100-8 4 4 0 000 8 M4 21c0-4 4-6 8-6s8 2 8 6"
+};
+var NAV=[
+  [null,[["Dashboard","home",true]]],
+  ["Placements",[["New Drive","bill"],["Scan Resume","scan"],["All Drives","sales"]]],
+  ["Students",[["Companies","box"],["Student List","users"]]],
+  ["Admin",[["Reports","bars"],["Staff","person"]]]
+];
+var nav=document.getElementById("nav"),html="";
+NAV.forEach(function(g){
+  if(g[0])html+='<div class="grp">'+g[0]+'</div>';
+  g[1].forEach(function(i){
+    html+='<button class="nav'+(i[2]?' on':'')+'" data-soon="'+(i[2]?'':i[0])+'"><svg viewBox="0 0 24 24"><path d="'+ICONS[i[1]]+'"/></svg>'+i[0]+'</button>';
+  });
+});
+nav.innerHTML=html;
+nav.style.display="contents";
 
-      const form = document.getElementById("email-form");
-      const emailInput = document.getElementById("email");
-      const submitBtn = document.getElementById("submit-btn");
-      const loginLink = document.getElementById("login-link");
+// Chart Data: Last 7 Days (Wed to Today)
+var DAYS=[["Wed",12],["Thu",18],["Fri",15],["Sat",25],["Sun",10],["Mon",8],["Today",24]];
+var max=Math.max.apply(null,DAYS.map(function(d){return d[1]}));
+document.getElementById("chart").innerHTML=DAYS.map(function(d,i){
+  var h=Math.round(d[1]/max*88);
+  return '<div class="col'+(i===6?' today':'')+'"><span>'+d[1]+'</span><div class="bar" style="height:'+h+'%"></div><span class="lbl">'+d[0]+'</span></div>';
+}).join("");
 
-      /* ---------- Email validation ---------- */
-      function isValidEmail(value) {
-        // Practical client-side check; server must still validate.
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-      }
+// Targets Data
+var TARGETS=[["Computer Science","CSE",120,85],["Information Tech","IT",120,78],["Electronics","ECE",90,40],["Mechanical","ME",90,25]];
+document.getElementById("targets").innerHTML=TARGETS.map(function(p){
+  return '<div class="row"><div><b style="font-weight:500">'+p[0]+'</b><div class="sub">'+p[2]+' Target</div></div><span class="pill">'+p[3]+' placed</span></div>';
+}).join("");
 
-      form.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const email = emailInput.value.trim();
-
-        if (!email) {
-          emailInput.focus();
-          emailInput.setAttribute("aria-invalid", "true");
-          return;
-        }
-
-        if (!isValidEmail(email)) {
-          emailInput.focus();
-          emailInput.setAttribute("aria-invalid", "true");
-          emailInput.style.borderColor = "#f7101d";
-          return;
-        }
-
-        emailInput.removeAttribute("aria-invalid");
-        emailInput.style.borderColor = "";
-
-        // Simulate a network request (replace with your real auth endpoint).
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Sending…";
-
-        setTimeout(function () {
-          submitBtn.textContent = "Check your inbox";
-          submitBtn.disabled = false;
-
-          // Reset after a moment so the user can try again.
-          setTimeout(function () {
-            submitBtn.textContent = "Continue";
-          }, 2400);
-        }, 900);
-      });
-
-      /* ---------- Clear invalid state while typing ---------- */
-      emailInput.addEventListener("input", function () {
-        emailInput.removeAttribute("aria-invalid");
-        emailInput.style.borderColor = "";
-      });
-
-      /* ---------- Social buttons (placeholder) ---------- */
-      document.querySelectorAll(".social-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const provider = btn.getAttribute("data-provider");
-          // In production, redirect to your OAuth endpoint, e.g.:
-          // window.location.href = "/api/auth/" + provider.toLowerCase();
-          console.log("OAuth flow would start for:", provider);
-        });
-      });
-
-      /* ---------- Login link (placeholder) ---------- */
-      loginLink.addEventListener("click", function (event) {
-        event.preventDefault();
-        // Replace with your actual login route.
-        console.log("Navigate to login page");
-      });
-    })();
-  </script>
+var toast=document.getElementById("toast"),t;
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-soon]");
+  if(!el||!el.dataset.soon)return;
+  e.preventDefault();
+  toast.textContent=el.dataset.soon+" isn’t part of this preview.";
+  toast.classList.add("show");
+  clearTimeout(t);t=setTimeout(function(){toast.classList.remove("show")},2000);
+});
+</script>
 </body>
 </html>
