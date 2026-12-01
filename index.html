@@ -71,7 +71,7 @@ tr:last-child td{border-bottom:0}
 .row .l{display:flex;align-items:center;gap:10px}
 .pill{background:var(--warn-bg);color:var(--warn);border-radius:99px;padding:2px 8px;font-size:9.5px;font-weight:500;white-space:nowrap}
 .pill.success{background:var(--green-soft);color:var(--green)}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:9999}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:760px){
   .app{grid-template-columns:1fr}
@@ -126,8 +126,10 @@ tr:last-child td{border-bottom:0}
 
       <section class="card">
         <div class="hd"><h2>Upcoming Drives</h2><a href="#drives" data-soon="Manage drives">Manage drives</a></div>
-        <div class="row"><div class="l"><span class="av">TC</span><div><b style="font-weight:600">TCS</b><div class="sub">Tomorrow, 10:00 AM</div></div></div><span class="pill">Aptitude</span></div>
-        <div class="row"><div class="l"><span class="av">IN</span><div><b style="font-weight:600">Infosys</b><div class="sub">Dec 05, 09:00 AM</div></div></div><span class="pill">Technical</span></div>
+        <!-- This container is now populated by JavaScript from the Database -->
+        <div id="drives-list">
+          <div class="empty">Loading drives from database...</div>
+        </div>
       </section>
 
       <section class="card">
@@ -160,7 +162,13 @@ tr:last-child td{border-bottom:0}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-var ICONS={
+// ==========================================
+// 1. ADD YOUR SUPABASE CREDENTIALS HERE
+// ==========================================
+const SUPABASE_URL = 'YOUR_SUPABASE_URL'; // e.g. https://xyzcompany.supabase.co
+const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY'; // e.g. eyJhbGciOiJIUzI1Ni...
+
+const ICONS={
   home:"M3 11l9-8 9 8v10H3z",
   bill:"M6 3h9l3 3v15H6z M9 12h6 M9 16h6",
   scan:"M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M4 12h16",
@@ -170,12 +178,14 @@ var ICONS={
   bars:"M6 20V10 M12 20V4 M18 20v-8",
   person:"M12 12a4 4 0 100-8 4 4 0 000 8 M4 21c0-4 4-6 8-6s8 2 8 6"
 };
+
 var NAV=[
   [null,[["Dashboard","home",true]]],
   ["Placements",[["New Drive","bill"],["Scan Resume","scan"],["All Drives","sales"]]],
   ["Students",[["Companies","box"],["Student List","users"]]],
   ["Admin",[["Reports","bars"],["Staff","person"]]]
 ];
+
 var nav=document.getElementById("nav"),html="";
 NAV.forEach(function(g){
   if(g[0])html+='<div class="grp">'+g[0]+'</div>';
@@ -186,7 +196,7 @@ NAV.forEach(function(g){
 nav.innerHTML=html;
 nav.style.display="contents";
 
-// Chart Data: Last 7 Days (Wed to Today)
+// --- CHART LOGIC ---
 var DAYS=[["Wed",12],["Thu",18],["Fri",15],["Sat",25],["Sun",10],["Mon",8],["Today",24]];
 var max=Math.max.apply(null,DAYS.map(function(d){return d[1]}));
 document.getElementById("chart").innerHTML=DAYS.map(function(d,i){
@@ -194,20 +204,117 @@ document.getElementById("chart").innerHTML=DAYS.map(function(d,i){
   return '<div class="col'+(i===6?' today':'')+'"><span>'+d[1]+'</span><div class="bar" style="height:'+h+'%"></div><span class="lbl">'+d[0]+'</span></div>';
 }).join("");
 
-// Targets Data
+// --- TARGETS LOGIC ---
 var TARGETS=[["Computer Science","CSE",120,85],["Information Tech","IT",120,78],["Electronics","ECE",90,40],["Mechanical","ME",90,25]];
 document.getElementById("targets").innerHTML=TARGETS.map(function(p){
   return '<div class="row"><div><b style="font-weight:500">'+p[0]+'</b><div class="sub">'+p[2]+' Target</div></div><span class="pill">'+p[3]+' placed</span></div>';
 }).join("");
 
+// --- DATABASE & LIVE DRIVES LOGIC ---
+async function fetchDrives() {
+  const container = document.getElementById('drives-list');
+  try {
+    // Fetch data from Supabase table 'drives'
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/drives?select=*&order=id.desc`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    
+    const drives = await response.json();
+    
+    if (!drives || drives.length === 0) {
+      container.innerHTML = '<div class="empty">No upcoming drives found.</div>';
+      return;
+    }
+
+    container.innerHTML = drives.map(function(d) {
+      const initial = d.name.substring(0, 2).toUpperCase();
+      return `
+        <div class="row">
+          <div class="l">
+            <span class="av">${initial}</span>
+            <div><b style="font-weight:600">${d.name}</b><div class="sub">${d.date}</div></div>
+          </div>
+          <span class="pill">${d.type}</span>
+        </div>
+      `;
+    }).join('');
+  } catch (error) {
+    console.error("Error loading drives:", error);
+    container.innerHTML = '<div class="empty" style="color:red;">Error connecting to database. Check your API keys.</div>';
+  }
+}
+
+// Initial Load
+fetchDrives();
+
+// --- TOAST & CLICK HANDLING ---
 var toast=document.getElementById("toast"),t;
-document.addEventListener("click",function(e){
-  var el=e.target.closest("[data-soon]");
-  if(!el||!el.dataset.soon)return;
-  e.preventDefault();
-  toast.textContent=el.dataset.soon+" isn’t part of this preview.";
+
+function showToast(msg) {
+  toast.textContent = msg;
   toast.classList.add("show");
-  clearTimeout(t);t=setTimeout(function(){toast.classList.remove("show")},2000);
+  clearTimeout(t);
+  t = setTimeout(function(){ toast.classList.remove("show") }, 2500);
+}
+
+document.addEventListener("click", async function(e){
+  var el = e.target.closest("button, a");
+  if(!el) return;
+
+  // Intercept the "New Drive" button click
+  if(el.textContent.includes("New Drive")) {
+    e.preventDefault();
+    
+    const company = prompt("Enter Company Name:");
+    if(!company) return;
+    
+    const date = prompt("Enter Date & Time:");
+    if(!date) return;
+    
+    const type = prompt("Enter Round Type (e.g. Aptitude, HR):");
+    if(!type) return;
+
+    // Show temporary loading state
+    el.textContent = "Saving...";
+
+    try {
+      // Send data to Supabase
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/drives`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ name: company, date: date, type: type })
+      });
+
+      if(response.ok) {
+        showToast(company + " drive added successfully!");
+        fetchDrives(); // Reload the list from the database
+      } else {
+        const err = await response.json();
+        console.error(err);
+        showToast("Error saving to database.");
+      }
+    } catch(error) {
+      showToast("Network error. Check your connection.");
+    }
+
+    // Reset button text
+    el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z M9 12h6 M9 16h6"/></svg>New Drive';
+    return;
+  }
+
+  // Handle other placeholder buttons
+  if(el.dataset.soon) {
+    e.preventDefault();
+    showToast(el.dataset.soon + " isn’t part of this preview.");
+  }
 });
 </script>
 </body>
