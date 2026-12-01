@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Digital Inventory Dashboard - College Placement Project">
+<meta name="theme-color" content="#0f6b57">
+<title>Digital Inventory – Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f4f6f5;--card:#fff;--text:#16211d;--muted:#6b7a74;--line:#e6ebe9;
+  --green:#0f6b57;--green-soft:#e0f0ea;--bar:#b9ddd3;--bar-today:#0f6b57;
+  --warn-bg:#fdf1d8;--warn:#9a5b00;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1513;--card:#18201d;--text:#e7efec;--muted:#8fa39c;--line:#26322e;--green-soft:#1d3a32;--bar:#27493f;--bar-today:#2fa88a;--warn-bg:#3a2d12;--warn:#f0c36a;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1513;--card:#18201d;--text:#e7efec;--muted:#8fa39c;--line:#26322e;--green-soft:#1d3a32;--bar:#27493f;--bar-today:#2fa88a;--warn-bg:#3a2d12;--warn:#f0c36a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px); scroll-behavior: smooth;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; transition: background-color 0.3s, color 0.3s;}
+.app{display:grid;grid-template-columns:182px 1fr;min-height:100vh;max-width: 1440px; margin: 0 auto;}
+
+/* Sidebar */
+aside{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;padding:2px 6px 14px}
+.logo{width:24px;height:24px;border-radius:7px;background:var(--green);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.grp{font-size:11px;color:var(--muted);padding:12px 8px 4px}
+.nav{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:var(--text);font:inherit;font-size:11.5px;padding:8px;border-radius:8px;cursor:pointer;text-align:left;transition: background 0.2s, color 0.2s;}
+.nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav:hover{background:var(--bg)}
+.nav.on{background:var(--green-soft);color:var(--green);font-weight:600}
+:root[data-theme="dark"] .nav.on{color:#6fd3b8}
+.foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;font-size:11px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:6px;font:inherit;font-size:11px;cursor:pointer;transition: all 0.2s;}
+.btn:hover{background: var(--bg); border-color: var(--muted);}
+.me{display:flex;align-items:center;gap:8px;padding:0 4px}
+.av{width:22px;height:22px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:600;font-size:10px;display:grid;place-items:center;flex:none}
+.sub{color:var(--muted);font-size:10px}
+
+/* Main Content */
+main{padding:22px 24px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+h1{font-size:19px;font-weight:600;margin:0 0 2px;letter-spacing:-.01em}
+.who{display:flex;align-items:center;gap:8px;text-align:right;font-size:10px;line-height:1.3}
+.who b{display:block;font-weight:600;font-size:10.5px}
+.who .av{width:26px;height:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition: transform 0.2s, box-shadow 0.2s;}
+.card:hover{box-shadow: 0 4px 12px rgba(0,0,0,0.04);}
+:root[data-theme="dark"] .card:hover{box-shadow: 0 4px 12px rgba(0,0,0,0.2);}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;padding:0;overflow:hidden;margin-bottom:14px}
+.kpi{padding:14px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted)}
+.kpi strong{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.kpi.sales{background:var(--green);color:#cfe8e0;border:0}
+.kpi.sales strong{font-size:27px;color:#fff;margin:4px 0}
+.kpi.sales span:first-child{color:#e6f4ef}
+
+/* Grid Layout */
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hd h2{font-size:13px;font-weight:600;margin:0}
+.hd a{font-size:10.5px;color:var(--green);text-decoration:none;font-weight:500;cursor:pointer;}
+:root[data-theme="dark"] .hd a{color:#6fd3b8}
+.hd a:hover{text-decoration: underline;}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{font-weight:400;color:var(--muted);font-size:10px;text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 0;border-bottom:1px solid var(--line); transition: background 0.2s;}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background: var(--bg);}
+.r{text-align:right}
+.code{color:var(--muted);font-size:9.5px;margin-left:2px}
+.empty{text-align:center;padding:18px 8px;color:var(--muted);font-size:11px}
+.empty b{display:block;color:var(--text);font-weight:600;margin-bottom:4px}
+
+/* Chart */
+.chart{display:flex;align-items:flex-end;gap:12px;height:130px;padding-top:6px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:9px;color:var(--muted)}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--bar);min-height:3px;transition: height 0.5s ease-out;}
+.col.today .bar{background:var(--bar-today)}
+.col.today{color:var(--text); font-weight: 600;}
+.lbl{margin-top:2px;font-size:10px}
+
+/* Lists */
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
+.row:last-child{border-bottom:0}
+.row .l{display:flex;align-items:center;gap:10px}
+.pill{background:var(--warn-bg);color:var(--warn);border-radius:99px;padding:2px 8px;font-size:9.5px;font-weight:500;white-space:nowrap}
+
+/* Toast Notification */
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:9999;box-shadow: 0 4px 12px rgba(0,0,0,0.15);}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Dark Mode Toggle Button */
+.theme-toggle{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:background 0.2s;}
+.theme-toggle:hover{background:var(--bg); color:var(--text);}
+
+/* Responsive Design */
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px;gap:4px;align-items:center;position:static;height:auto;}
+  aside::-webkit-scrollbar { display: none; }
+  .brand{padding:0 8px 0 2px;flex:none}
+  .grp,.foot{display:none}
+  .nav{width:auto;flex:none;white-space:nowrap;border:1px solid var(--line)}
+  main{padding:16px 14px}
+  .kpis{grid-template-columns:1fr 1fr 1fr}
+  .kpi.sales{grid-column:1/-1}
+  .kpi:nth-child(2){border-left:0}
+  .kpi{border-top:1px solid var(--line)}
+  .kpi.sales{border-top:0}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .toast{transition:none}
+  .bar{transition:none}
+  *{scroll-behavior:auto !important;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="logo">DI</span>Digital Inventory</div>
+    <div id="nav" style="display: contents;"></div>
+    <div class="foot">
+      <button class="btn" data-soon="Change password">Change password</button>
+      <div class="me"><span class="av">A</span><div>Admin<div class="sub">Admin</div></div></div>
+      <button class="btn" data-soon="Sign out">Sign out</button>
+    </div>
+  </aside>
+  
+  <main>
+    <div class="top">
+      <div>
+        <h1>Today at the shop</h1>
+        <div class="sub" id="current-date">Loading date...</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle Dark Mode">
+          <svg id="moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <div class="who"><div><b>Admin</b>Admin</div><span class="av">A</span></div>
+      </div>
+    </div>
+
+    <section class="card kpis" aria-label="Today’s totals">
+      <div class="kpi sales"><span>Sales today</span><strong>₹1,000</strong><span>Cash ₹1,000 · Online ₹0</span></div>
+      <div class="kpi"><span>Bills</span><strong>1</strong><span>1 item sold</span></div>
+      <div class="kpi"><span>Profit</span><strong>₹1,000</strong><span>Selling minus buying price</span></div>
+      <div class="kpi"><span>On duty now</span><strong>0</strong><span>of 1 active staff</span></div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="hd"><h2>Products sold today</h2><a data-soon="Full reports">Full reports</a></div>
+        <table><thead><tr><th>Product</th><th class="r">Qty</th><th class="r">Sales</th></tr></thead>
+        <tbody><tr><td>Bluetooth Speaker<span class="code">SPK-001</span></td><td class="r">1</td><td class="r">₹1,000.00</td></tr></tbody></table>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>On duty now</h2><a data-soon="Manage staff">Manage staff</a></div>
+        <div class="empty"><b>No staff signed in</b>People show up here while they are signed in and active.</div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Last 7 days</h2></div>
+        <div class="chart" id="chart" role="img" aria-label="Sales for the last 7 days"></div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Sales by person today</h2></div>
+        <div class="row"><div class="l"><span class="av">A</span><div><b style="font-weight:600">Admin</b><div class="sub">1 bill</div></div></div><b style="font-weight:600">₹1,000.00</b></div>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Latest bills today</h2><a data-soon="All sales">View all</a></div>
+        <table><thead><tr><th>Bill</th><th>Customer</th><th>Sold by</th><th>Time</th><th class="r">Total</th></tr></thead>
+        <tbody><tr><td><b style="font-weight:600">#18</b></td><td>Walk-in customer</td><td>Admin</td><td>12:52 PM</td><td class="r">₹1,000.00</td></tr></tbody></table>
+      </section>
+
+      <section class="card">
+        <div class="hd"><h2>Running low</h2><a data-soon="All products">All products</a></div>
+        <div id="low"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 1. Set Dynamic Date
+  const dateOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-GB', dateOptions);
+
+  // 2. Dark Mode Toggle Logic
+  const themeToggleBtn = document.getElementById('theme-toggle');
+  const moonIcon = document.getElementById('moon-icon');
+  const sunIcon = document.getElementById('sun-icon');
+  const htmlElement = document.documentElement;
+
+  // Check local storage or system preference
+  const currentTheme = localStorage.getItem('theme');
+  if (currentTheme === 'dark' || (!currentTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    htmlElement.setAttribute('data-theme', 'dark');
+    moonIcon.style.display = 'none';
+    sunIcon.style.display = 'block';
+  }
+
+  themeToggleBtn.addEventListener('click', () => {
+    if (htmlElement.getAttribute('data-theme') === 'dark') {
+      htmlElement.removeAttribute('data-theme');
+      localStorage.setItem('theme', 'light');
+      moonIcon.style.display = 'block';
+      sunIcon.style.display = 'none';
+    } else {
+      htmlElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+      moonIcon.style.display = 'none';
+      sunIcon.style.display = 'block';
+    }
+  });
+
+  // 3. Navigation Rendering
+  const ICONS = {
+    home: "M3 11l9-8 9 8v10H3z",
+    bill: "M6 3h9l3 3v15H6z M9 12h6 M9 16h6",
+    scan: "M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M4 12h16",
+    sales: "M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-3",
+    box: "M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8",
+    users: "M9 11a3 3 0 100-6 3 3 0 000 6 M3 20c0-3 3-5 6-5s6 2 6 5 M17 5a3 3 0 010 6 M21 20c0-2-1-4-3-4.5",
+    bars: "M6 20V10 M12 20V4 M18 20v-8",
+    person: "M12 12a4 4 0 100-8 4 4 0 000 8 M4 21c0-4 4-6 8-6s8 2 8 6"
+  };
+  
+  const NAV = [
+    [null, [["Dashboard", "home", true]]],
+    ["Sell", [["New bill", "bill"], ["Scan and sell", "scan"], ["All sales", "sales"]]],
+    ["Shop", [["Products", "box"], ["Customers", "users"]]],
+    ["Admin", [["Reports", "bars"], ["Staff", "person"]]]
+  ];
+
+  const navContainer = document.getElementById("nav");
+  let navHTML = "";
+  
+  NAV.forEach(group => {
+    if (group[0]) navHTML += `<div class="grp">${group[0]}</div>`;
+    group[1].forEach(item => {
+      const [label, icon, isActive] = item;
+      navHTML += `<button class="nav ${isActive ? 'on' : ''}" data-soon="${isActive ? '' : label}">
+        <svg viewBox="0 0 24 24"><path d="${ICONS[icon]}"/></svg>${label}
+      </button>`;
+    });
+  });
+  navContainer.innerHTML = navHTML;
+
+  // 4. Chart Rendering
+  const DAYS = [["Wed",0], ["Thu",648], ["Fri",698], ["Sat",1517], ["Sun",1499], ["Mon",0], ["Today",1000]];
+  const maxSales = Math.max(...DAYS.map(d => d[1]));
+  const chartHTML = DAYS.map((d, i) => {
+    const height = Math.round((d[1] / maxSales) * 88);
+    return `<div class="col ${i === 6 ? 'today' : ''}">
+      <span>₹${d[1].toLocaleString("en-IN")}</span>
+      <div class="bar" style="height:${height}%"></div>
+      <span class="lbl">${d[0]}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("chart").innerHTML = chartHTML;
+
+  // 5. Low Stock Items Rendering
+  const LOW_ITEMS = [
+    ["Cricket Bat", "SPO001", 1], ["Mobile Charger", "ACC001", 1], 
+    ["Story Book", "BOK002", 1], ["Toy Car", "TOY001", 3], 
+    ["Water Bottle", "HOM001", 4], ["Power Bank", "ELEC005", 5]
+  ];
+  
+  const lowHTML = LOW_ITEMS.map(item => {
+    const [name, code, qty] = item;
+    return `<div class="row">
+      <div><b style="font-weight:500">${name}</b><div class="sub">${code}</div></div>
+      <span class="pill">${qty} left</span>
+    </div>`;
+  }).join("");
+  document.getElementById("low").innerHTML = lowHTML;
+
+  // 6. Toast Notification Logic
+  const toast = document.getElementById("toast");
+  let toastTimeout;
+  
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("[data-soon]");
+    if (!target || !target.dataset.soon) return;
+    
+    e.preventDefault();
+    toast.textContent = `${target.dataset.soon} isn’t part of this preview.`;
+    toast.classList.add("show");
+    
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove("show"), 2500);
+  });
+});
+</script>
+</body>
+  </html>
