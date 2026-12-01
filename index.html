@@ -3,568 +3,121 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Digital Inventory | Dashboard</title>
-  <meta name="description" content="A modern, responsive inventory management dashboard built for college placements.">
-  
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>Digital Inventory | Live Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
   <style>
     /* =========================================
        1. CSS Variables & Theming
        ========================================= */
     :root {
-      --bg-main: #f4f6f5;
-      --bg-card: #ffffff;
-      --text-main: #16211d;
-      --text-muted: #6b7a74;
-      --border-color: #e6ebe9;
-      --primary: #0f6b57;
-      --primary-light: #e0f0ea;
-      --chart-bar: #b9ddd3;
-      --chart-bar-today: #0f6b57;
-      --warn-bg: #fdf1d8;
-      --warn-text: #9a5b00;
-      --radius: 12px;
-      --transition: 0.2s ease-in-out;
+      --bg-main: #f4f6f5; --bg-card: #ffffff; --text-main: #16211d; --text-muted: #6b7a74;
+      --border-color: #e6ebe9; --primary: #0f6b57; --primary-light: #e0f0ea;
+      --chart-bar: #b9ddd3; --chart-bar-today: #0f6b57; --warn-bg: #fdf1d8;
+      --warn-text: #9a5b00; --danger: #d93838; --radius: 12px; --transition: 0.2s ease-in-out;
     }
-
-    /* Dark Mode Variables */
     [data-theme="dark"] {
-      --bg-main: #0f1513;
-      --bg-card: #18201d;
-      --text-main: #e7efec;
-      --text-muted: #8fa39c;
-      --border-color: #26322e;
-      --primary: #2fa88a;
-      --primary-light: #1d3a32;
-      --chart-bar: #27493f;
-      --chart-bar-today: #2fa88a;
-      --warn-bg: #3a2d12;
-      --warn-text: #f0c36a;
+      --bg-main: #0f1513; --bg-card: #18201d; --text-main: #e7efec; --text-muted: #8fa39c;
+      --border-color: #26322e; --primary: #2fa88a; --primary-light: #1d3a32;
+      --chart-bar: #27493f; --chart-bar-today: #2fa88a; --warn-bg: #3a2d12; --warn-text: #f0c36a;
     }
 
     /* =========================================
-       2. Global Reset & Typography
+       2. Global Reset
        ========================================= */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-size: 13px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Inter', system-ui, sans-serif; background-color: var(--bg-main); color: var(--text-main);
+      font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased;
       transition: background-color var(--transition), color var(--transition);
     }
-
-    button, input {
-      font-family: inherit;
-    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
 
     /* =========================================
        3. Layout Structure
        ========================================= */
-    .app-container {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      min-height: 100vh;
-      max-width: 1440px;
-      margin: 0 auto;
-    }
-
-    /* =========================================
-       4. Sidebar Navigation
-       ========================================= */
-    .sidebar {
-      background-color: var(--bg-card);
-      border-right: 1px solid var(--border-color);
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      transition: background-color var(--transition), border-color var(--transition);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      padding: 4px 8px 20px;
-    }
-
-    .brand-logo {
-      width: 26px;
-      height: 26px;
-      background-color: var(--primary);
-      color: #fff;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .nav-group-title {
-      font-size: 11px;
-      color: var(--text-muted);
-      padding: 16px 8px 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text-main);
-      font-size: 12px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      text-align: left;
-      transition: background-color var(--transition), color var(--transition);
-    }
-
-    .nav-item svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .nav-item:hover {
-      background-color: var(--bg-main);
-    }
-
-    .nav-item.active {
-      background-color: var(--primary-light);
-      color: var(--primary);
-      font-weight: 600;
-    }
-
-    .sidebar-footer {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-top: 16px;
-    }
-
-    .btn-outline {
-      border: 1px solid var(--border-color);
-      background: transparent;
-      color: var(--text-main);
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-
-    .btn-outline:hover {
-      background-color: var(--bg-main);
-    }
-
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px;
-    }
-
-    .avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background-color: var(--primary-light);
-      color: var(--primary);
-      display: grid;
-      place-items: center;
-      font-weight: 600;
-      font-size: 11px;
-    }
-
-    /* =========================================
-       5. Main Content Area
-       ========================================= */
-    .main-content {
-      padding: 24px 32px;
-      min-width: 0; /* Prevents grid blowout */
-    }
-
-    /* Top Header */
-    .top-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 24px;
-    }
-
-    h1 {
-      font-size: 22px;
-      font-weight: 600;
-      letter-spacing: -0.5px;
-      margin-bottom: 4px;
-    }
-
-    .subtitle {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .theme-toggle {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      transition: background-color var(--transition), color var(--transition);
-    }
-
-    .theme-toggle:hover {
-      background-color: var(--bg-card);
-      color: var(--text-main);
-    }
-
-    /* =========================================
-       6. Dashboard Grid & Cards
-       ========================================= */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1fr;
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      margin-bottom: 20px;
-      overflow: hidden;
-      transition: background-color var(--transition), border-color var(--transition);
-    }
-
-    .kpi-card {
-      padding: 16px 20px;
-      border-left: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .kpi-card:first-child {
-      border-left: none;
-      background-color: var(--primary);
-      color: #fff;
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .kpi-card:first-child .kpi-label {
-      color: #d1e8e2;
-    }
-
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .kpi-card:first-child .kpi-value {
-      font-size: 28px;
-      color: #fff;
-    }
-
-    .kpi-sub {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .kpi-card:first-child .kpi-sub {
-      color: #e6f4ef;
-    }
-
-    /* Main Grid Layout */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    /* Card Component */
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      padding: 20px;
-      transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .card:hover {
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-    }
-
-    [data-theme="dark"] .card:hover {
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .card-link {
-      font-size: 11px;
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .card-link:hover {
-      text-decoration: underline;
-    }
-
-    /* =========================================
-       7. Data Tables & Lists
-       ========================================= */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th {
-      font-weight: 500;
-      color: var(--text-muted);
-      text-align: left;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 11px;
-    }
-
-    td {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border-color);
-      color: var(--text-main);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .text-right { text-align: right; }
-    .text-bold { font-weight: 600; }
+    .app-container { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; max-width: 1440px; margin: 0 auto; }
     
-    .sub-text {
-      display: block;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
+    /* Sidebar */
+    .sidebar { background-color: var(--bg-card); border-right: 1px solid var(--border-color); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; padding: 4px 8px 20px; }
+    .brand-logo { width: 26px; height: 26px; background-color: var(--primary); color: #fff; border-radius: 8px; display: grid; place-items: center; font-size: 11px; }
+    .nav-group-title { font-size: 11px; color: var(--text-muted); padding: 16px 8px 6px; text-transform: uppercase; font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; color: var(--text-main); font-size: 12px; padding: 9px 10px; border-radius: 8px; text-align: left; transition: all 0.2s; }
+    .nav-item svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+    .nav-item:hover { background-color: var(--bg-main); }
+    .nav-item.active { background-color: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 16px; }
+    .btn-outline { border: 1px solid var(--border-color); padding: 8px; border-radius: 8px; font-size: 11px; color: var(--text-main); }
+    .btn-outline:hover { background: var(--bg-main); }
 
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border-color);
-    }
+    /* Main Content */
+    .main-content { padding: 24px 32px; min-width: 0; }
+    .top-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+    h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { font-size: 12px; color: var(--text-muted); }
+    .theme-toggle { color: var(--text-muted); padding: 8px; border-radius: 8px; }
+    .theme-toggle:hover { background: var(--bg-card); color: var(--text-main); }
 
-    .list-row:last-child {
-      border-bottom: none;
-    }
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+    .kpi-card { padding: 16px 20px; border-left: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 4px; }
+    .kpi-card:first-child { border-left: none; background-color: var(--primary); color: #fff; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); }
+    .kpi-card:first-child .kpi-label { color: #d1e8e2; }
+    .kpi-value { font-size: 22px; font-weight: 600; }
+    .kpi-card:first-child .kpi-value { font-size: 28px; color: #fff; }
+    .kpi-sub { font-size: 10px; color: var(--text-muted); }
+    .kpi-card:first-child .kpi-sub { color: #e6f4ef; }
 
-    .pill {
-      background-color: var(--warn-bg);
-      color: var(--warn-text);
-      padding: 3px 10px;
-      border-radius: 99px;
-      font-size: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    /* Dashboard Grid */
+    .dashboard-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 20px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { font-size: 14px; font-weight: 600; }
+    .card-link { font-size: 11px; color: var(--primary); font-weight: 500; text-decoration: none; }
 
-    .empty-state {
-      text-align: center;
-      padding: 24px 10px;
-      color: var(--text-muted);
-      font-size: 12px;
-    }
+    /* Tables & Lists */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 11px; font-weight: 500;}
+    td { padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+    .text-right { text-align: right; } .text-bold { font-weight: 600; }
+    .sub-text { font-size: 10px; color: var(--text-muted); display: block; }
+    
+    .list-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+    .list-row:last-child { border-bottom: none; }
+    .pill { background: var(--warn-bg); color: var(--warn-text); padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 600; }
+    
+    /* Chart */
+    .chart-container { display: flex; align-items: flex-end; gap: 12px; height: 140px; padding-top: 10px; }
+    .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; font-size: 10px; color: var(--text-muted); }
+    .chart-bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--chart-bar); min-height: 4px; transition: height 0.6s; }
+    .chart-col.today { color: var(--text-main); font-weight: 600; }
+    .chart-col.today .chart-bar { background: var(--chart-bar-today); }
 
-    .empty-state strong {
-      display: block;
-      color: var(--text-main);
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; place-items: center; z-index: 1000; }
+    .modal-overlay.active { display: grid; }
+    .modal { background: var(--bg-card); padding: 24px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .modal h3 { margin-bottom: 16px; font-size: 18px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; margin-bottom: 6px; color: var(--text-muted); }
+    .form-group select, .form-group input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+    .btn { padding: 10px 16px; border-radius: 8px; font-weight: 500; font-size: 13px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); }
 
-    /* =========================================
-       8. CSS Bar Chart
-       ========================================= */
-    .chart-container {
-      display: flex;
-      align-items: flex-end;
-      gap: 12px;
-      height: 140px;
-      padding-top: 10px;
-    }
-
-    .chart-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 6px;
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .chart-bar {
-      width: 100%;
-      border-radius: 4px 4px 0 0;
-      background-color: var(--chart-bar);
-      min-height: 4px;
-      transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .chart-col.today {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .chart-col.today .chart-bar {
-      background-color: var(--chart-bar-today);
-    }
-
-    .chart-label {
-      margin-top: 4px;
-    }
-
-    /* =========================================
-       9. Toast Notification
-       ========================================= */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translate(-50%, 20px);
-      background-color: var(--text-main);
-      color: var(--bg-main);
-      padding: 10px 20px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      z-index: 1000;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* =========================================
-       10. Mobile Responsiveness
-       ========================================= */
+    /* Add Sale Button */
+    .btn-add-sale { background: var(--primary); color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 500; margin-top: 10px; display: inline-flex; align-items: center; gap: 6px;}
+    
     @media (max-width: 768px) {
-      .app-container {
-        grid-template-columns: 1fr;
-      }
-
-      .sidebar {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border-color);
-        padding: 12px;
-        height: auto;
-        position: static;
-      }
-
-      .sidebar::-webkit-scrollbar { display: none; }
-      
-      .brand { padding: 0 12px 0 0; flex: none; }
-      .nav-group-title, .sidebar-footer { display: none; }
-      
-      .nav-item {
-        width: auto;
-        flex: none;
-        white-space: nowrap;
-        border: 1px solid var(--border-color);
-      }
-
+      .app-container { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; height: auto; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border-color); padding: 10px; }
+      .brand { padding: 0 10px 0 0; } .nav-group-title, .sidebar-footer { display: none; }
+      .nav-item { width: auto; white-space: nowrap; border: 1px solid var(--border-color); }
       .main-content { padding: 16px; }
-
-      .kpi-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .kpi-card:first-child {
-        grid-column: 1 / -1;
-        border-bottom: 1px solid var(--border-color);
-      }
-
-      .kpi-card {
-        border-left: none;
-        border-right: 1px solid var(--border-color);
-      }
-
-      .kpi-card:nth-child(even) {
-        border-right: none;
-      }
-
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; } .kpi-card:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--border-color); }
+      .kpi-card { border-left: none; } .dashboard-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -573,371 +126,317 @@
   <div class="app-container">
     <!-- SIDEBAR -->
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-logo">DI</div>
-        Digital Inventory
-      </div>
-      
-      <nav id="nav-menu">
-        <!-- JavaScript will inject nav items here -->
-      </nav>
-
+      <div class="brand"><div class="brand-logo">DI</div>Digital Inventory</div>
+      <nav id="nav-menu"></nav>
       <div class="sidebar-footer">
-        <button class="btn-outline" data-toast="Change Password">Change password</button>
-        <div class="user-profile">
-          <div class="avatar">A</div>
-          <div>
-            <div style="font-weight: 600; font-size: 12px;">Admin</div>
-            <div class="sub-text">Administrator</div>
-          </div>
-        </div>
-        <button class="btn-outline" data-toast="Sign Out">Sign out</button>
+        <button class="btn-outline">Sign out</button>
       </div>
     </aside>
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
-      <!-- HEADER -->
       <header class="top-header">
         <div>
           <h1>Today at the shop</h1>
           <div class="subtitle" id="current-date">Loading...</div>
-        </div>
-        <div class="header-actions">
-          <button class="theme-toggle" id="theme-btn" aria-label="Toggle Dark Mode">
-            <!-- Moon Icon -->
-            <svg id="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-            <!-- Sun Icon -->
-            <svg id="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <circle cx="12" cy="12" r="5"></circle>
-              <line x1="12" y1="1" x2="12" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="23"></line>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-              <line x1="1" y1="12" x2="3" y2="12"></line>
-              <line x1="21" y1="12" x2="23" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
+          <button class="btn-add-sale" id="open-modal-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Create New Bill
           </button>
         </div>
+        <button class="theme-toggle" id="theme-btn">
+          <svg id="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg id="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
       </header>
 
-      <!-- KPI TOTALS -->
+      <!-- KPIs -->
       <section class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">Sales today</span>
-          <span class="kpi-value">₹1,000</span>
-          <span class="kpi-sub">Cash ₹1,000 · Online ₹0</span>
+          <span class="kpi-value" id="kpi-sales">₹0</span>
+          <span class="kpi-sub" id="kpi-sales-sub">Cash ₹0 · Online ₹0</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Bills</span>
-          <span class="kpi-value">1</span>
-          <span class="kpi-sub">1 item sold</span>
+          <span class="kpi-value" id="kpi-bills">0</span>
+          <span class="kpi-sub" id="kpi-items">0 items sold</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Profit</span>
-          <span class="kpi-value">₹1,000</span>
+          <span class="kpi-value" id="kpi-profit">₹0</span>
           <span class="kpi-sub">Selling minus buying</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">On duty now</span>
-          <span class="kpi-value">0</span>
+          <span class="kpi-value">1</span>
           <span class="kpi-sub">of 1 active staff</span>
         </div>
       </section>
 
-      <!-- MAIN GRID -->
+      <!-- Dashboard Grid -->
       <div class="dashboard-grid">
         
-        <!-- Products Sold -->
+        <!-- Products sold -->
         <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">Products sold today</h2>
-            <a class="card-link" data-toast="Full Reports">Full reports</a>
-          </div>
+          <div class="card-header"><h2 class="card-title">Products sold today</h2></div>
           <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th class="text-right">Qty</th>
-                <th class="text-right">Sales</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  Bluetooth Speaker
-                  <span class="sub-text">SPK-001</span>
-                </td>
-                <td class="text-right">1</td>
-                <td class="text-right text-bold">₹1,000.00</td>
-              </tr>
+            <thead><tr><th>Product</th><th class="text-right">Qty</th><th class="text-right">Sales</th></tr></thead>
+            <tbody id="products-sold-body">
+              <!-- Injected by JS -->
             </tbody>
           </table>
         </section>
 
-        <!-- On Duty -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">On duty now</h2>
-            <a class="card-link" data-toast="Manage Staff">Manage staff</a>
-          </div>
-          <div class="empty-state">
-            <strong>No staff signed in</strong>
-            People show up here while they are signed in and active.
-          </div>
-        </section>
-
         <!-- Chart -->
         <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">Last 7 days</h2>
-          </div>
-          <div class="chart-container" id="chart-container">
-            <!-- JavaScript will inject chart here -->
-          </div>
-        </section>
-
-        <!-- Sales by Person -->
-        <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">Sales by person today</h2>
-          </div>
-          <div class="list-row">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div class="avatar">A</div>
-              <div>
-                <div style="font-weight: 500;">Admin</div>
-                <div class="sub-text">1 bill</div>
-              </div>
-            </div>
-            <div class="text-bold">₹1,000.00</div>
-          </div>
+          <div class="card-header"><h2 class="card-title">Last 7 days</h2></div>
+          <div class="chart-container" id="chart-container"></div>
         </section>
 
         <!-- Latest Bills -->
         <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">Latest bills today</h2>
-            <a class="card-link" data-toast="All Sales">View all</a>
-          </div>
+          <div class="card-header"><h2 class="card-title">Latest bills today</h2></div>
           <table>
-            <thead>
-              <tr>
-                <th>Bill</th>
-                <th>Customer</th>
-                <th>Time</th>
-                <th class="text-right">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="text-bold">#18</td>
-                <td>Walk-in</td>
-                <td>12:52 PM</td>
-                <td class="text-right text-bold">₹1,000.00</td>
-              </tr>
+            <thead><tr><th>Bill</th><th>Customer</th><th>Time</th><th class="text-right">Total</th></tr></thead>
+            <tbody id="latest-bills-body">
+              <!-- Injected by JS -->
             </tbody>
           </table>
         </section>
 
         <!-- Running Low -->
         <section class="card">
-          <div class="card-header">
-            <h2 class="card-title">Running low</h2>
-            <a class="card-link" data-toast="All Products">All products</a>
-          </div>
-          <div id="low-stock-container">
-            <!-- JavaScript will inject low stock items here -->
-          </div>
+          <div class="card-header"><h2 class="card-title">Running low</h2></div>
+          <div id="low-stock-container"></div>
         </section>
 
       </div>
     </main>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- CREATE BILL MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3>Create New Bill</h3>
+      <div class="form-group">
+        <label>Select Product</label>
+        <select id="product-select">
+          <!-- Injected by JS -->
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="qty-input" value="1" min="1">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="close-modal-btn">Cancel</button>
+        <button class="btn btn-primary" id="save-bill-btn">Complete Sale</button>
+      </div>
+    </div>
+  </div>
 
-  <!-- =========================================
-       JAVASCRIPT LOGIC
-       ========================================= -->
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    // =========================================
+    // 1. Database Initialization (LocalStorage)
+    // =========================================
+    const DEFAULT_PRODUCTS = [
+      { id: 'SPK-001', name: 'Bluetooth Speaker', price: 1000, cost: 600, stock: 10 },
+      { id: 'ACC-001', name: 'Mobile Charger', price: 500, cost: 200, stock: 1 },
+      { id: 'SPO-001', name: 'Cricket Bat', price: 1500, cost: 800, stock: 1 },
+      { id: 'TOY-001', name: 'Toy Car', price: 300, cost: 100, stock: 3 },
+      { id: 'BOK-002', name: 'Story Book', price: 200, cost: 100, stock: 1 }
+    ];
+
+    // Initialize DB if it doesn't exist
+    if (!localStorage.getItem('di_products')) {
+      localStorage.setItem('di_products', JSON.stringify(DEFAULT_PRODUCTS));
+    }
+    if (!localStorage.getItem('di_bills')) {
+      localStorage.setItem('di_bills', JSON.stringify([]));
+    }
+
+    // Helper to get data
+    const getProducts = () => JSON.parse(localStorage.getItem('di_products'));
+    const getBills = () => JSON.parse(localStorage.getItem('di_bills'));
+
+    // =========================================
+    // 2. UI Initialization
+    // =========================================
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    // Theme Toggle
+    const themeBtn = document.getElementById('theme-btn');
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('icon-moon').style.display = isDark ? 'block' : 'none';
+      document.getElementById('icon-sun').style.display = isDark ? 'none' : 'block';
+    });
+
+    // =========================================
+    // 3. Modal Logic
+    // =========================================
+    const modal = document.getElementById('modal');
+    const productSelect = document.getElementById('product-select');
+    const qtyInput = document.getElementById('qty-input');
+
+    document.getElementById('open-modal-btn').addEventListener('click', () => {
+      // Populate select options
+      productSelect.innerHTML = getProducts().map(p => 
+        `<option value="${p.id}">${p.name} - ₹${p.price} (Stock: ${p.stock})</option>`
+      ).join('');
+      modal.classList.add('active');
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    // =========================================
+    // 4. Create Bill Logic
+    // =========================================
+    document.getElementById('save-bill-btn').addEventListener('click', () => {
+      const productId = productSelect.value;
+      const qty = parseInt(qtyInput.value);
       
-      // =========================================
-      // 1. Data Configuration (Mock Data)
-      // =========================================
-      const NAV_DATA = [
-        { group: null, items: [{ label: 'Dashboard', icon: 'home', active: true }] },
-        { group: 'Sell', items: [
-          { label: 'New bill', icon: 'bill' }, 
-          { label: 'Scan and sell', icon: 'scan' }, 
-          { label: 'All sales', icon: 'sales' }
-        ]},
-        { group: 'Shop', items: [
-          { label: 'Products', icon: 'box' }, 
-          { label: 'Customers', icon: 'users' }
-        ]},
-        { group: 'Admin', items: [
-          { label: 'Reports', icon: 'bars' }, 
-          { label: 'Staff', icon: 'person' }
-        ]}
-      ];
+      const products = getProducts();
+      const productIndex = products.findIndex(p => p.id === productId);
+      const product = products[productIndex];
 
-      const CHART_DATA = [
-        { day: 'Wed', val: 0 }, { day: 'Thu', val: 648 }, { day: 'Fri', val: 698 },
-        { day: 'Sat', val: 1517 }, { day: 'Sun', val: 1499 }, { day: 'Mon', val: 0 },
-        { day: 'Today', val: 1000 }
-      ];
-
-      const LOW_STOCK = [
-        { name: 'Cricket Bat', code: 'SPO001', qty: 1 },
-        { name: 'Mobile Charger', code: 'ACC001', qty: 1 },
-        { name: 'Story Book', code: 'BOK002', qty: 1 },
-        { name: 'Toy Car', code: 'TOY001', qty: 3 },
-        { name: 'Water Bottle', code: 'HOM001', qty: 4 },
-        { name: 'Power Bank', code: 'ELEC005', qty: 5 }
-      ];
-
-      const SVG_ICONS = {
-        home: '<path d="M3 11l9-8 9 8v10H3z"/>',
-        bill: '<path d="M6 3h9l3 3v15H6z M9 12h6 M9 16h6"/>',
-        scan: '<path d="M4 8V4h4 M16 4h4v4 M20 16v4h-4 M8 20H4v-4 M4 12h16"/>',
-        sales: '<path d="M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-3"/>',
-        box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8"/>',
-        users: '<path d="M9 11a3 3 0 100-6 3 3 0 000 6 M3 20c0-3 3-5 6-5s6 2 6 5 M17 5a3 3 0 010 6 M21 20c0-2-1-4-3-4.5"/>',
-        bars: '<path d="M6 20V10 M12 20V4 M18 20v-8"/>',
-        person: '<path d="M12 12a4 4 0 100-8 4 4 0 000 8 M4 21c0-4 4-6 8-6s8 2 8 6"/>'
-      };
-
-      // =========================================
-      // 2. Date Initialization
-      // =========================================
-      const dateEl = document.getElementById('current-date');
-      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-      dateEl.textContent = new Date().toLocaleDateString('en-GB', options);
-
-      // =========================================
-      // 3. Theme Toggle (Dark/Light Mode)
-      // =========================================
-      const themeBtn = document.getElementById('theme-btn');
-      const iconMoon = document.getElementById('icon-moon');
-      const iconSun = document.getElementById('icon-sun');
-      const htmlEl = document.documentElement;
-
-      // Check saved theme or system preference
-      const savedTheme = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-        htmlEl.setAttribute('data-theme', 'dark');
-        iconMoon.style.display = 'none';
-        iconSun.style.display = 'block';
+      if (qty > product.stock) {
+        alert('Not enough stock available!');
+        return;
       }
 
-      themeBtn.addEventListener('click', () => {
-        if (htmlEl.getAttribute('data-theme') === 'dark') {
-          htmlEl.removeAttribute('data-theme');
-          localStorage.setItem('theme', 'light');
-          iconMoon.style.display = 'block';
-          iconSun.style.display = 'none';
-        } else {
-          htmlEl.setAttribute('data-theme', 'dark');
-          localStorage.setItem('theme', 'dark');
-          iconMoon.style.display = 'none';
-          iconSun.style.display = 'block';
-        }
-      });
+      // 1. Update Product Stock
+      products[productIndex].stock -= qty;
+      localStorage.setItem('di_products', JSON.stringify(products));
 
-      // =========================================
-      // 4. Render Sidebar Navigation
-      // =========================================
-      const navMenu = document.getElementById('nav-menu');
-      let navHTML = '';
+      // 2. Save Bill
+      const bills = getBills();
+      const newBill = {
+        id: '#B' + Math.floor(Math.random() * 1000),
+        productId: product.id,
+        productName: product.name,
+        qty: qty,
+        total: product.price * qty,
+        profit: (product.price - product.cost) * qty,
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        date: new Date().toDateString()
+      };
+      bills.push(newBill);
+      localStorage.setItem('di_bills', JSON.stringify(bills));
 
-      NAV_DATA.forEach(section => {
-        if (section.group) {
-          navHTML += `<div class="nav-group-title">${section.group}</div>`;
-        }
-        section.items.forEach(item => {
-          const activeClass = item.active ? 'active' : '';
-          navHTML += `
-            <button class="nav-item ${activeClass}" data-toast="${item.label}">
-              <svg viewBox="0 0 24 24">${SVG_ICONS[item.icon]}</svg>
-              ${item.label}
-            </button>
-          `;
-        });
-      });
-      navMenu.innerHTML = navHTML;
+      // 3. Close modal and refresh UI
+      modal.classList.remove('active');
+      qtyInput.value = 1;
+      renderDashboard();
+    });
 
-      // =========================================
-      // 5. Render Chart
-      // =========================================
-      const chartContainer = document.getElementById('chart-container');
-      const maxVal = Math.max(...CHART_DATA.map(d => d.val)) || 1;
+    // =========================================
+    // 5. Render Dashboard Logic
+    // =========================================
+    function renderDashboard() {
+      const products = getProducts();
+      const bills = getBills();
+      const todayString = new Date().toDateString();
       
-      const chartHTML = CHART_DATA.map((d, index) => {
-        const heightPercent = Math.max((d.val / maxVal) * 100, 2); // Min height 2% for visibility
-        const isToday = index === CHART_DATA.length - 1 ? 'today' : '';
-        
+      // Filter bills for today
+      const todayBills = bills.filter(b => b.date === todayString);
+
+      // --- KPI Calculations ---
+      const totalSales = todayBills.reduce((sum, b) => sum + b.total, 0);
+      const totalProfit = todayBills.reduce((sum, b) => sum + b.profit, 0);
+      const totalItems = todayBills.reduce((sum, b) => sum + b.qty, 0);
+
+      document.getElementById('kpi-sales').textContent = `₹${totalSales.toLocaleString('en-IN')}`;
+      document.getElementById('kpi-bills').textContent = todayBills.length;
+      document.getElementById('kpi-items').textContent = `${totalItems} items sold`;
+      document.getElementById('kpi-profit').textContent = `₹${totalProfit.toLocaleString('en-IN')}`;
+
+      // --- Products Sold Today Table ---
+      const soldProductsBody = document.getElementById('products-sold-body');
+      if (todayBills.length === 0) {
+        soldProductsBody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding: 20px; color: var(--text-muted);">No products sold yet today.</td></tr>`;
+      } else {
+        // Group by product
+        const grouped = {};
+        todayBills.forEach(b => {
+          if (!grouped[b.productId]) grouped[b.productId] = { name: b.productName, qty: 0, total: 0 };
+          grouped[b.productId].qty += b.qty;
+          grouped[b.productId].total += b.total;
+        });
+
+        soldProductsBody.innerHTML = Object.keys(grouped).map(id => {
+          const item = grouped[id];
+          return `
+            <tr>
+              <td>${item.name}<span class="sub-text">${id}</span></td>
+              <td class="text-right">${item.qty}</td>
+              <td class="text-right text-bold">₹${item.total.toLocaleString('en-IN')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // --- Latest Bills Table ---
+      const latestBillsBody = document.getElementById('latest-bills-body');
+      if (todayBills.length === 0) {
+        latestBillsBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px; color: var(--text-muted);">No bills generated today.</td></tr>`;
+      } else {
+        // Reverse to show latest first
+        latestBillsBody.innerHTML = [...todayBills].reverse().map(b => `
+          <tr>
+            <td class="text-bold">${b.id}</td>
+            <td>Walk-in</td>
+            <td>${b.time}</td>
+            <td class="text-right text-bold">₹${b.total.toLocaleString('en-IN')}</td>
+          </tr>
+        `).join('');
+      }
+
+      // --- Running Low List ---
+      const lowStockContainer = document.getElementById('low-stock-container');
+      const lowStockItems = products.filter(p => p.stock <= 5).sort((a, b) => a.stock - b.stock);
+      
+      if (lowStockItems.length === 0) {
+        lowStockContainer.innerHTML = `<div style="text-align:center; padding: 20px; color: var(--text-muted);">All products are sufficiently stocked.</div>`;
+      } else {
+        lowStockContainer.innerHTML = lowStockItems.map(p => `
+          <div class="list-row">
+            <div>
+              <div style="font-weight: 500;">${p.name}</div>
+              <div class="sub-text">${p.id}</div>
+            </div>
+            <span class="pill" style="background: ${p.stock === 0 ? '#ffcccc' : ''}; color: ${p.stock === 0 ? '#cc0000' : ''}">${p.stock} left</span>
+          </div>
+        `).join('');
+      }
+
+      // --- Chart (Mocked data for previous days + Live data for today) ---
+      // For a real app, you would loop through the last 7 dates and sum the bills.
+      const chartData = [
+        { day: 'Wed', val: 0 }, { day: 'Thu', val: 648 }, { day: 'Fri', val: 698 },
+        { day: 'Sat', val: 1517 }, { day: 'Sun', val: 1499 }, { day: 'Mon', val: 0 },
+        { day: 'Today', val: totalSales } // This is LIVE!
+      ];
+
+      const maxVal = Math.max(...chartData.map(d => d.val), 1000);
+      document.getElementById('chart-container').innerHTML = chartData.map((d, i) => {
+        const height = Math.max((d.val / maxVal) * 100, 2);
         return `
-          <div class="chart-col ${isToday}">
+          <div class="chart-col ${i === 6 ? 'today' : ''}">
             <span>₹${d.val.toLocaleString('en-IN')}</span>
-            <div class="chart-bar" style="height: ${heightPercent}%"></div>
-            <span class="chart-label">${d.day}</span>
+            <div class="chart-bar" style="height: ${height}%"></div>
+            <span>${d.day}</span>
           </div>
         `;
       }).join('');
-      chartContainer.innerHTML = chartHTML;
+    }
 
-      // =========================================
-      // 6. Render Low Stock List
-      // =========================================
-      const lowStockContainer = document.getElementById('low-stock-container');
-      
-      const lowStockHTML = LOW_STOCK.map(item => `
-        <div class="list-row">
-          <div>
-            <div style="font-weight: 500;">${item.name}</div>
-            <div class="sub-text">${item.code}</div>
-          </div>
-          <span class="pill">${item.qty} left</span>
-        </div>
-      `).join('');
-      lowStockContainer.innerHTML = lowStockHTML;
-
-      // =========================================
-      // 7. Toast Notification System
-      // =========================================
-      const toast = document.getElementById('toast');
-      let toastTimeout;
-
-      document.body.addEventListener('click', (e) => {
-        const target = e.target.closest('[data-toast]');
-        if (!target) return;
-        
-        // Prevent default anchor behavior if it's a link
-        if (target.tagName === 'A') e.preventDefault();
-
-        const message = target.getAttribute('data-toast');
-        
-        // Show Toast
-        toast.textContent = `${message} is a demo feature.`;
-        toast.classList.add('show');
-        
-        // Hide Toast after 2.5 seconds
-        clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => {
-          toast.classList.remove('show');
-        }, 2500);
-      });
-
-    });
+    // Initial Render
+    renderDashboard();
   </script>
 </body>
 </html>
